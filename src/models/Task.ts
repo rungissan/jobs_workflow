@@ -25,7 +25,7 @@ export class Task {
     @Column({ nullable: true, type: 'text' })
     output?: string | null;
 
-    @Column({ nullable: true })
+    @Column({ nullable: true, type: 'text' })
     dependencyTaskId?: string | null;
 
     @Column()

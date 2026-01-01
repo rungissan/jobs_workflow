@@ -5,7 +5,7 @@ import { Task } from '../models/Task';
 import { Job } from './Job';
 
 export class DataAnalysisJob implements Job {
-    async run(task: Task, _dependencyOutput?: unknown): Promise<string> {
+    async run(task: Task, _dependencyOutputString?: string): Promise<string> {
         console.log(`Running data analysis for task ${task.taskId}...`);
 
         const inputGeometry: Feature<Polygon> = JSON.parse(task.geoJson);

@@ -23,7 +23,7 @@ export class TaskRunner {
      * @throws If the job fails, it rethrows the error.
      */
     async run(task: Task): Promise<void> {
-        let dependencyOutput: unknown | undefined;
+        let dependencyOutputString: string | undefined;
         if (task.dependencyTaskId) {
             const dependency = await this.taskRepository.findOne({ where: { taskId: task.dependencyTaskId } });
             if (!dependency) {
@@ -48,13 +48,7 @@ export class TaskRunner {
                 return;
             }
 
-            if (dependency.output) {
-                try {
-                    dependencyOutput = JSON.parse(dependency.output);
-                } catch {
-                    dependencyOutput = dependency.output;
-                }
-            }
+            dependencyOutputString = dependency.output ?? undefined;
         }
 
         if (task.taskType === 'reportGeneration') {
@@ -84,7 +78,7 @@ export class TaskRunner {
         try {
             console.log(`Starting job ${task.taskType} for task ${task.taskId}...`);
             const resultRepository = this.taskRepository.manager.getRepository(Result);
-            const taskResult = await job.run(task, dependencyOutput);
+            const taskResult = await job.run(task, dependencyOutputString);
             console.log(`Job ${task.taskType} for task ${task.taskId} completed successfully.`);
             const result = new Result();
             result.taskId = task.taskId!;

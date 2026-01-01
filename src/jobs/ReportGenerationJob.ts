@@ -12,7 +12,7 @@ type ReportTaskEntry = {
 };
 
 export class ReportGenerationJob implements Job {
-    async run(task: Task, _dependencyOutput?: unknown): Promise<{ workflowId: string; tasks: ReportTaskEntry[]; finalReport: string }> {
+    async run(task: Task, _dependencyOutputString?: string): Promise<{ workflowId: string; tasks: ReportTaskEntry[]; finalReport: string }> {
         const workflowId = task.workflow?.workflowId;
         if (!workflowId) {
             throw new Error('ReportGenerationJob requires task.workflow.workflowId');

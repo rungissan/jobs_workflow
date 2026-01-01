@@ -24,7 +24,7 @@ function ensureAreaSupportedGeoJson(value: GeoJSON): GeoJSON {
 
 export class PolygonAreaJob implements Job {
 
-    async run(task: Task, _dependencyOutput?: unknown): Promise<{ areaSqMeters: number }> {
+    async run(task: Task, _dependencyOutputString?: string): Promise<{ areaSqMeters: number }> {
         console.log(`Calculating polygon area for task ${task.taskId}...`);
 
 
