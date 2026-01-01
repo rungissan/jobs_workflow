@@ -171,6 +171,136 @@ src
    - `TaskRunner` runs the corresponding job (e.g., data analysis, email notification) and updates states.
    - Once tasks are done, the workflow is marked as `completed`.
 
+---
+
+## Testing the Application
+
+### **Option 1: Using Swagger API Documentation (Recommended)**
+
+The easiest way to test the API endpoints is through the interactive Swagger UI:
+
+1. **Start the server:**
+   ```bash
+   npm start
+   ```
+
+2. **Open Swagger UI in your browser:**
+   ```
+   http://localhost:3000/api-docs
+   ```
+
+3. **Test the endpoints interactively:**
+
+   **Create a Workflow (POST /analysis):**
+   - Click on `POST /analysis` endpoint
+   - Click "Try it out"
+   - Use the following test data:
+   ```json
+   {
+     "clientId": "client123",
+     "geoJson": {
+       "type": "Polygon",
+       "coordinates": [
+         [
+           [-63.624885020050996, -10.311050368263523],
+           [-63.624885020050996, -10.367865108370523],
+           [-63.61278302732815, -10.367865108370523],
+           [-63.61278302732815, -10.311050368263523],
+           [-63.624885020050996, -10.311050368263523]
+         ]
+       ]
+     }
+   }
+   ```
+   - Click "Execute"
+   - Copy the `workflowId` from the response
+
+   **Check Workflow Status (GET /workflow/:id/status):**
+   - Click on `GET /workflow/{id}/status`
+   - Click "Try it out"
+   - Paste the `workflowId` in the `id` field
+   - Click "Execute"
+   - You'll see the workflow status and task progress
+
+   **Get Workflow Results (GET /workflow/:id/results):**
+   - Click on `GET /workflow/{id}/results`
+   - Click "Try it out"
+   - Paste the `workflowId` in the `id` field
+   - Click "Execute"
+   - Once workflow is completed, you'll see the aggregated results
+
+### **Option 2: Using cURL**
+
+You can also test using command line:
+
+```bash
+# Create a workflow
+WORKFLOW_ID=$(curl -X POST http://localhost:3000/analysis \
+  -H "Content-Type: application/json" \
+  -d '{
+    "clientId": "client123",
+    "geoJson": {
+      "type": "Polygon",
+      "coordinates": [[[
+        -63.624885020050996, -10.311050368263523
+      ],[
+        -63.624885020050996, -10.367865108370523
+      ],[
+        -63.61278302732815, -10.367865108370523
+      ],[
+        -63.61278302732815, -10.311050368263523
+      ],[
+        -63.624885020050996, -10.311050368263523
+      ]]]
+    }
+  }' | jq -r '.workflowId')
+
+# Check status
+curl http://localhost:3000/workflow/$WORKFLOW_ID/status
+
+# Get results (wait a few seconds for workflow to complete)
+sleep 5
+curl http://localhost:3000/workflow/$WORKFLOW_ID/results
+```
+
+### **Option 3: Running Unit Tests**
+
+Run the comprehensive test suite:
+
+```bash
+# Run all tests
+npm test
+
+# Run tests in watch mode
+npm run test:watch
+
+# Generate coverage report
+npm run test:coverage
+```
+
+
+### **Expected Workflow Behavior**
+
+When you create a workflow with the example data:
+
+1. **Task 1 - PolygonAreaJob** (Step 1):
+   - Calculates polygon area: ~76,864,000 m²
+   - Output: `{"areaSqMeters": 76864000.123}`
+
+2. **Task 2 - DataAnalysisJob** (Step 2, depends on Task 1):
+   - Checks if polygon is within Brazil
+   - Output: `"The polygon is within Brazil"`
+
+3. **Task 3 - EmailNotificationJob** (Step 3, depends on Task 2):
+   - Simulates sending email notification
+   - Output: `"Email sent!"`
+
+4. **Task 4 - ReportGenerationJob** (Step 4, depends on Task 3):
+   - Aggregates all task outputs into final report
+   - Sets workflow `finalResult` with complete task summary
+
+---
+
 ### **Coding Challenge Tasks for the Interviewee**
 
 The following tasks must be completed to enhance the backend system:
