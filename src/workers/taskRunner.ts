@@ -95,7 +95,10 @@ export class TaskRunner {
 
             task.status = TaskStatus.Failed;
             task.progress = null;
-            task.output = null;
+            task.output = JSON.stringify({
+                error: error.message || 'Unknown error',
+                taskType: task.taskType
+            });
             await this.taskRepository.save(task);
 
             throw error;
@@ -111,8 +114,28 @@ export class TaskRunner {
 
             if (anyFailed) {
                 currentWorkflow.status = WorkflowStatus.Failed;
+                
+                // Aggregate partial results with failure information
+                const allTaskResults = currentWorkflow.tasks.map(t => ({
+                    taskId: t.taskId,
+                    taskType: t.taskType,
+                    stepNumber: t.stepNumber,
+                    status: t.status,
+                    output: t.output
+                }));
+                currentWorkflow.finalResult = JSON.stringify({
+                    workflowId: currentWorkflow.workflowId,
+                    status: 'failed',
+                    tasks: allTaskResults
+                });
             } else if (allCompleted) {
                 currentWorkflow.status = WorkflowStatus.Completed;
+                
+                // Use report generation output as finalResult
+                const reportTask = currentWorkflow.tasks.find(t => t.taskType === 'reportGeneration');
+                if (reportTask && reportTask.output) {
+                    currentWorkflow.finalResult = reportTask.output;
+                }
             } else {
                 currentWorkflow.status = WorkflowStatus.InProgress;
             }

@@ -263,7 +263,7 @@ Implement an API endpoint to retrieve the final results of a completed workflow.
    {
        "workflowId": "3433c76d-f226-4c91-afb5-7dfc7accab24",
        "status": "completed",
-       "finalResult": "Aggregated workflow results go here"
+       "finalResult":"Aggregated workflow results go here"
    }
    ```
 
@@ -279,7 +279,7 @@ Implement an API endpoint to retrieve the final results of a completed workflow.
    - New jobs: `PolygonAreaJob` and `ReportGenerationJob`.
    - Enhanced workflow support for interdependent tasks.
    - Workflow final results aggregation.
-   - New API endpoints for workflow status and results.
+   - New API endpo ints for workflow status and results.
 
 - **Documentation:**
    - Update the README file to include instructions for testing the new features.
