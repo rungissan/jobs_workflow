@@ -1,6 +1,5 @@
 import { Repository } from 'typeorm';
 import { getJobForTaskType } from '../jobs/JobFactory';
-import { Result } from "../models/Result";
 import { Task } from '../models/Task';
 import { Workflow } from "../models/Workflow";
 import { WorkflowStatus } from "../workflows/WorkflowFactory";
@@ -77,15 +76,10 @@ export class TaskRunner {
 
         try {
             console.log(`Starting job ${task.taskType} for task ${task.taskId}...`);
-            const resultRepository = this.taskRepository.manager.getRepository(Result);
             const taskResult = await job.run(task, dependencyOutputString);
             console.log(`Job ${task.taskType} for task ${task.taskId} completed successfully.`);
-            const result = new Result();
-            result.taskId = task.taskId!;
-            result.data = JSON.stringify(taskResult ?? {});
-            await resultRepository.save(result);
-            task.resultId = result.resultId!;
-            task.output = result.data;
+            
+            task.output = JSON.stringify(taskResult ?? {});
             task.status = TaskStatus.Completed;
             task.progress = null;
             await this.taskRepository.save(task);
