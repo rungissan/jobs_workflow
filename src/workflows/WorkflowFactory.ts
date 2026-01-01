@@ -1,9 +1,9 @@
 import * as fs from 'fs';
 import * as yaml from 'js-yaml';
 import { DataSource } from 'typeorm';
-import { Workflow } from '../models/Workflow';
 import { Task } from '../models/Task';
-import {TaskStatus} from "../workers/taskRunner";
+import { Workflow } from '../models/Workflow';
+import { TaskStatus } from "../workers/taskRunner";
 
 export enum WorkflowStatus {
     Initial = 'initial',
@@ -15,6 +15,7 @@ export enum WorkflowStatus {
 interface WorkflowStep {
     taskType: string;
     stepNumber: number;
+    dependsOn?: number;
 }
 
 interface WorkflowDefinition {
@@ -55,7 +56,31 @@ export class WorkflowFactory {
             return task;
         });
 
-        await taskRepository.save(tasks);
+        const savedTasks = await taskRepository.save(tasks);
+
+        const taskByStepNumber = new Map<number, Task>();
+        for (const t of savedTasks) {
+            taskByStepNumber.set(t.stepNumber, t);
+        }
+
+        const stepsWithDependencies = workflowDef.steps.filter(s => typeof s.dependsOn === 'number');
+        if (stepsWithDependencies.length > 0) {
+            for (const step of stepsWithDependencies) {
+                const dependent = taskByStepNumber.get(step.stepNumber);
+                const prerequisite = taskByStepNumber.get(step.dependsOn!);
+
+                if (!dependent) {
+                    throw new Error(`Invalid workflow YAML: stepNumber ${step.stepNumber} not found`);
+                }
+                if (!prerequisite) {
+                    throw new Error(`Invalid workflow YAML: dependsOn stepNumber ${step.dependsOn} not found`);
+                }
+
+                dependent.dependencyTaskId = prerequisite.taskId;
+            }
+
+            await taskRepository.save(savedTasks);
+        }
 
         return savedWorkflow;
     }

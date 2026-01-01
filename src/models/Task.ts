@@ -1,6 +1,6 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne } from 'typeorm';
+import { Column, Entity, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { TaskStatus } from "../workers/taskRunner";
 import { Workflow } from './Workflow';
-import {TaskStatus} from "../workers/taskRunner";
 
 @Entity({ name: 'tasks' })
 export class Task {
@@ -21,6 +21,12 @@ export class Task {
 
     @Column({ nullable: true })
     resultId?: string;
+
+    @Column({ nullable: true, type: 'text' })
+    output?: string | null;
+
+    @Column({ nullable: true })
+    dependencyTaskId?: string | null;
 
     @Column()
     taskType!: string;

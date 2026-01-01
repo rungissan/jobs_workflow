@@ -184,13 +184,7 @@ Create a new job class to generate a report by aggregating the outputs of multip
 #### **Steps:**
 1. Create a new job file `ReportGenerationJob.ts` in the `src/jobs/` directory.
 2. Implement the `Job` interface in this new class.
-3. Aggregate outputs from all preceding tasks in the workflow into a JSON report. For example:
-   ```json
-   {
-       "workflowId": "<workflow-id>",
-       "tasks": [
-           { "taskId": "<task-1-id>", "type": "polygonArea", "output": "<area>" },
-           { "taskId": "<task-2-id>", "type": "dataAnalysis", "output": "<analysis result>" }
+taskId": "<task-2-id>", "type": "dataAnalysis", "output": "<analysis result>" }
        ],
        "finalReport": "Aggregated data and results"
    }
@@ -293,3 +287,10 @@ Implement an API endpoint to retrieve the final results of a completed workflow.
 
 ---
 
+3. Aggregate outputs from all preceding tasks in the workflow into a JSON report. For example:
+   ```json
+   {
+       "workflowId": "<workflow-id>",
+       "tasks": [
+           { "taskId": "<task-1-id>", "type": "polygonArea", "output": "<area>" },
+           { "
