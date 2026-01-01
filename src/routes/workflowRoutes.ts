@@ -1,5 +1,6 @@
-import { Router } from 'express';
+import { Request, Response, Router } from 'express';
 import { AppDataSource } from '../data-source';
+import { validateWorkflowId } from '../middleware/validators';
 import { Workflow } from '../models/Workflow';
 import { TaskStatus } from '../workers/taskRunner';
 import { WorkflowStatus } from '../workflows/WorkflowFactory';
@@ -30,6 +31,12 @@ const router = Router();
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/WorkflowStatusResponse'
+ *       400:
+ *         description: Invalid workflow ID format
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  *       404:
  *         description: Workflow not found
  *         content:
@@ -43,7 +50,7 @@ const router = Router();
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-router.get('/:id/status', async (req, res) => {
+router.get('/:id/status', validateWorkflowId, async (req: Request, res: Response) => {
     const workflowId = req.params.id;
 
     try {
@@ -100,7 +107,7 @@ router.get('/:id/status', async (req, res) => {
  *             schema:
  *               $ref: '#/components/schemas/WorkflowResultsResponse'
  *       400:
- *         description: Workflow is not yet completed
+ *         description: Workflow is not yet completed or invalid ID format
  *         content:
  *           application/json:
  *             schema:
@@ -118,7 +125,7 @@ router.get('/:id/status', async (req, res) => {
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-router.get('/:id/results', async (req, res) => {
+router.get('/:id/results', validateWorkflowId, async (req: Request, res: Response) => {
     const workflowId = req.params.id;
 
     try {

@@ -1,6 +1,7 @@
-import { Router } from 'express';
+import { Request, Response, Router } from 'express';
 import path from 'path';
 import { AppDataSource } from '../data-source';
+import { validateAnalysisRequest } from '../middleware/validators';
 import { WorkflowFactory } from '../workflows/WorkflowFactory'; // Create a folder for factories if you prefer
 
 const router = Router();
@@ -39,6 +40,12 @@ const workflowFactory = new WorkflowFactory(AppDataSource);
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/WorkflowCreatedResponse'
+ *       400:
+ *         description: Validation failed
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  *       500:
  *         description: Failed to create workflow
  *         content:
@@ -46,7 +53,7 @@ const workflowFactory = new WorkflowFactory(AppDataSource);
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-router.post('/', async (req, res) => {
+router.post('/', validateAnalysisRequest, async (req: Request, res: Response) => {
     const { clientId, geoJson } = req.body;
     const workflowFile = path.join(__dirname, '../workflows/example_workflow.yml');
 
