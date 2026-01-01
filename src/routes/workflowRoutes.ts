@@ -6,6 +6,43 @@ import { WorkflowStatus } from '../workflows/WorkflowFactory';
 
 const router = Router();
 
+/**
+ * @swagger
+ * /workflow/{id}/status:
+ *   get:
+ *     summary: Get workflow status
+ *     description: Retrieves the current status of a workflow including completed and total task counts
+ *     tags:
+ *       - Workflows
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *         description: The workflow ID
+ *         example: "3433c76d-f226-4c91-afb5-7dfc7accab24"
+ *     responses:
+ *       200:
+ *         description: Workflow status retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/WorkflowStatusResponse'
+ *       404:
+ *         description: Workflow not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       500:
+ *         description: Failed to fetch workflow status
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ */
 router.get('/:id/status', async (req, res) => {
     const workflowId = req.params.id;
 
@@ -38,6 +75,49 @@ router.get('/:id/status', async (req, res) => {
     }
 });
 
+/**
+ * @swagger
+ * /workflow/{id}/results:
+ *   get:
+ *     summary: Get workflow results
+ *     description: Retrieves the final results of a completed workflow. Returns an error if the workflow is not yet completed.
+ *     tags:
+ *       - Workflows
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *         description: The workflow ID
+ *         example: "3433c76d-f226-4c91-afb5-7dfc7accab24"
+ *     responses:
+ *       200:
+ *         description: Workflow results retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/WorkflowResultsResponse'
+ *       400:
+ *         description: Workflow is not yet completed
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       404:
+ *         description: Workflow not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       500:
+ *         description: Failed to fetch workflow results
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ */
 router.get('/:id/results', async (req, res) => {
     const workflowId = req.params.id;
 

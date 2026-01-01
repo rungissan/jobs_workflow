@@ -4,10 +4,14 @@ import { AppDataSource } from "./data-source"; // Import the DataSource instance
 import analysisRoutes from "./routes/analysisRoutes";
 import defaultRoute from "./routes/defaultRoute";
 import workflowRoutes from "./routes/workflowRoutes";
+import { setupSwagger } from "./swagger";
 import { taskWorker } from "./workers/taskWorker";
 
 const app = express();
 app.use(express.json());
+
+setupSwagger(app);
+
 app.use("/analysis", analysisRoutes);
 app.use("/workflow", workflowRoutes);
 app.use("/", defaultRoute);
